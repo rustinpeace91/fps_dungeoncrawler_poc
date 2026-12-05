@@ -22,6 +22,7 @@ constexpr int SCALE = 4;
 constexpr int VIEW_W = GBA_W * SCALE;
 constexpr int VIEW_H = GBA_H * SCALE;
 
+// TODO: make a class
 struct Dungeon {
     // TODO: keep this for now. will be good for testing collision
     std::array<std::array<int, MAP_SIZE>, MAP_SIZE> map = {{
@@ -74,6 +75,7 @@ struct Dungeon {
     }
 };
 
+// call this something else
 // Helper: Scales any base GBA coordinate/size by SCALE
 constexpr int S(int val) {
     return val * SCALE;
@@ -85,6 +87,17 @@ void draw_gba_tex(Texture2D tex, int gba_x, int gba_y, bool flip_x = false) {
     float h = static_cast<float>(tex.height);
     Rectangle src = Rectangle{0.0f, 0.0f, flip_x ? -w : w, h};
     DrawTextureRec(tex, src, Vector2{static_cast<float>(S(gba_x)), static_cast<float>(S(gba_y))}, WHITE);
+}
+
+void draw_minimap_arrow(int px, int py){
+
+    Vector2 v1 = { (float)S(px - 4), (float)S(py - 4) };
+    Vector2 v2 = { (float)S(px - 4), (float)S(py + 4) };
+    Vector2 v3 = { (float)S(px + 4), (float)S(py) };
+    DrawTriangle(
+      v1, v2, v3, RED
+    );
+
 }
 
 // Creates a solid shaded wall slice scaled to the target resolution
@@ -115,6 +128,7 @@ Texture2D make_wall_tex(int gba_w, int gba_h, int gba_inner_h, Color base, bool 
 }
 
 int main() {
+    TraceLog(LOG_WARNING, "=== NEW BUILD COMPILED AT %s ===", __TIME__);
     InitWindow(VIEW_W, VIEW_H, "Resolution-Independent Dungeon Prototype");
     SetTargetFPS(60);
 
@@ -134,23 +148,44 @@ int main() {
     Texture2D front_3      = make_wall_tex(84,  56, 56, Color{80, 82, 92, 255},   false);
     Texture2D side_front_3 = make_wall_tex(30,  56, 56, Color{72, 74, 84, 255},   false);
     Texture2D side_3_left  = make_wall_tex(18,  56, 32, Color{65, 67, 77, 255},   true);
-
+    Texture2D background = LoadTexture("resources/f6.png");
+    //
+    // if (background.id == 0) {
+    //   TraceLog(LOG_ERROR, "FAILED TO LOAD f6.png! Check working directory: %s", GetWorkingDirectory());
+    // } else { 
+    //   TraceLog(LOG_ERROR, "SUCEEDED TO LOAD f6.png! YAY!!!!");
+    // }
     while (!WindowShouldClose()) {
         dungeon.update_input();
 
         BeginDrawing();
         ClearBackground(BLACK);
 
-
+        
         // ------------------replace this with actual texture rendering -----------------//
         // 1. Ceiling & Floor
         DrawRectangle(0, 0,         VIEW_W, VIEW_H / 2, Color{42, 40, 50, 255});
         DrawRectangle(0, VIEW_H / 2, VIEW_W, VIEW_H / 2, Color{68, 60, 54, 255});
+        // HORIZON
+        DrawTexturePro(
+            background,
+            Rectangle{0, 0, (float)background.width, (float)background.height},
+            Rectangle{
+                (float)(VIEW_W - background.width * 4) / 4,
+                (float)(VIEW_H - background.height * 4) / 4,
+                (float)(background.width * 4),
+                (float)(background.height * 4)
+            },
+            Vector2{0, 0},
+            0.0f,
+            WHITE
+        );
 
         // 2. DEPTH 3 (Farthest visible layer)
         if (dungeon.get_tile(3, -1)) {
             draw_gba_tex(side_front_3, 48, 52);
             draw_gba_tex(side_3_left,  78, 52);
+
         }
         if (dungeon.get_tile(3, 1)) {
             draw_gba_tex(side_front_3, 162, 52);
@@ -191,10 +226,17 @@ int main() {
         for (int y = 0; y < MAP_SIZE; y++) {
             for (int x = 0; x < MAP_SIZE; x++) {
                 Color c = dungeon.map[y][x] ? WHITE : DARKGRAY;
-                if (x == dungeon.px && y == dungeon.py) c = RED;
-                DrawRectangle(S(4 + x * 4), S(4 + y * 4), S(3), S(3), c);
+                if (x == dungeon.px && y == dungeon.py){
+                  c = RED;
+                  
+                  DrawRectangle(S(4 + x * 4), S(4 + y * 4), S(3), S(3), c);
+                  // draw_minimap_arrow(dungeon.px, dungeon.py);
+                } else {
+                  DrawRectangle(S(4 + x * 4), S(4 + y * 4), S(3), S(3), c);
+                }
             }
         }
+
 
         EndDrawing();
     }
@@ -207,6 +249,7 @@ int main() {
     UnloadTexture(side_2_left);
     UnloadTexture(front_1);
     UnloadTexture(side_1_left);
+    UnloadTexture(background);
 
     CloseWindow();
     return 0;
