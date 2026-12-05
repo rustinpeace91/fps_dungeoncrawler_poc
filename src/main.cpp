@@ -1,4 +1,5 @@
 #include "raylib.h"
+#include "raymath.h"
 #include <array>
 
 /*
@@ -40,6 +41,7 @@ struct Dungeon {
     // TODO: make this more clear and easy to read
     static constexpr std::array<int, 4> dx = {0, 1, 0, -1};
     static constexpr std::array<int, 4> dy = {-1, 0, 1, 0};
+    static constexpr std::array<int, 4> angles = {0, 90, 180, 270};
 
     // TODO: sure why not
     int px = 1;
@@ -89,17 +91,19 @@ void draw_gba_tex(Texture2D tex, int gba_x, int gba_y, bool flip_x = false) {
     DrawTextureRec(tex, src, Vector2{static_cast<float>(S(gba_x)), static_cast<float>(S(gba_y))}, WHITE);
 }
 
-void draw_minimap_arrow(int px, int py){
+void draw_minimap_arrow(int px, int py, int dir) {
+    // TODO: move angles outta here and make this a dungeon method
+    static constexpr std::array<float, 4> angles = {270.0, 0.0, 90.0, 180.0};
 
-    Vector2 v1 = { (float)S(px - 4), (float)S(py - 4) };
-    Vector2 v2 = { (float)S(px - 4), (float)S(py + 4) };
-    Vector2 v3 = { (float)S(px + 4), (float)S(py) };
-    DrawTriangle(
-      v1, v2, v3, RED
-    );
-
+    float angle_deg = angles[dir];
+    
+    Vector2 center = {
+        (4.0f + (px * 4.0f) + 1.5f) * SCALE,
+        (4.0f + (py * 4.0f) + 1.5f) * SCALE
+    };
+    float half_size = (4 * 0.4f) * SCALE;
+    DrawPoly(center, 3, half_size, angle_deg, RED);
 }
-
 // Creates a solid shaded wall slice scaled to the target resolution
 Texture2D make_wall_tex(int gba_w, int gba_h, int gba_inner_h, Color base, bool is_side_wall) {
     int w = S(gba_w);
@@ -228,9 +232,9 @@ int main() {
                 Color c = dungeon.map[y][x] ? WHITE : DARKGRAY;
                 if (x == dungeon.px && y == dungeon.py){
                   c = RED;
-                  
-                  DrawRectangle(S(4 + x * 4), S(4 + y * 4), S(3), S(3), c);
-                  // draw_minimap_arrow(dungeon.px, dungeon.py);
+                  // DrawTria
+                  // DrawRectangle(S(4 + x * 4), S(4 + y * 4), S(3), S(3), c);
+                  draw_minimap_arrow(dungeon.px, dungeon.py, dungeon.dir);
                 } else {
                   DrawRectangle(S(4 + x * 4), S(4 + y * 4), S(3), S(3), c);
                 }
