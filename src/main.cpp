@@ -23,6 +23,15 @@ constexpr int SCALE = 4;
 constexpr int VIEW_W = GBA_W * SCALE;
 constexpr int VIEW_H = GBA_H * SCALE;
 
+struct MinimapConfig {
+    float screen_offset = 4.0f;
+    float tile_stride = 4.0f;
+    float square_size = 3.0f;
+    float arrow_radius = 1.5f;
+};
+
+constexpr MinimapConfig MINIMAP;
+
 // TODO: make a class
 struct Dungeon {
     // TODO: keep this for now. will be good for testing collision
@@ -94,14 +103,12 @@ void draw_gba_tex(Texture2D tex, int gba_x, int gba_y, bool flip_x = false) {
 void draw_minimap_arrow(int px, int py, int dir) {
     // TODO: move angles outta here and make this a dungeon method
     static constexpr std::array<float, 4> angles = {270.0, 0.0, 90.0, 180.0};
-
     float angle_deg = angles[dir];
-    
     Vector2 center = {
-        (4.0f + (px * 4.0f) + 1.5f) * SCALE,
-        (4.0f + (py * 4.0f) + 1.5f) * SCALE
+        (MINIMAP.screen_offset + (px * MINIMAP.tile_stride) + MINIMAP.arrow_radius) * SCALE,
+        (MINIMAP.screen_offset + (py * MINIMAP.tile_stride) + MINIMAP.arrow_radius) * SCALE
     };
-    float half_size = (4 * 0.4f) * SCALE;
+    float half_size = ( MINIMAP.tile_stride * 0.4f) * SCALE;
     DrawPoly(center, 3, half_size, angle_deg, RED);
 }
 // Creates a solid shaded wall slice scaled to the target resolution
