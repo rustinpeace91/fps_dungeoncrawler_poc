@@ -59,15 +59,15 @@ struct Dungeon {
     
     // TODO: Either specify the exact coordinates in params or rename it to 'is_open_space'
     // TODO: specify that this is valid tile, bool or int return?
-    int get_tile(int forward, int side) const {
+    bool is_valid_tile(int forward, int side) const {
         int right_dir = (dir + 1) % 4;
         int tx = px + dx[dir] * forward + dx[right_dir] * side;
         int ty = py + dy[dir] * forward + dy[right_dir] * side;
 
         if (tx < 0 || tx >= MAP_SIZE || ty < 0 || ty >= MAP_SIZE) {
-            return 1;
+            return false;
         }
-        return map[ty][tx];
+        return map[ty][tx] == 0;
     }
 
     // TODO: keep this. pretty straightforward, left and right turns player, up and down changes position if a tile exists. maybe clean up the formulas and make them more readable
@@ -75,11 +75,11 @@ struct Dungeon {
         if (IsKeyPressed(KEY_LEFT))  dir = (dir + 3) % 4;
         if (IsKeyPressed(KEY_RIGHT)) dir = (dir + 1) % 4;
 
-        if (IsKeyPressed(KEY_UP) && get_tile(1, 0) == 0) {
+        if (IsKeyPressed(KEY_UP) && is_valid_tile(1, 0)) {
             px += dx[dir];
             py += dy[dir];
         }
-        if (IsKeyPressed(KEY_DOWN) && get_tile(-1, 0) == 0) {
+        if (IsKeyPressed(KEY_DOWN) && is_valid_tile(-1, 0)) {
             px -= dx[dir];
             py -= dy[dir];
         }
@@ -160,12 +160,6 @@ int main() {
     Texture2D side_front_3 = make_wall_tex(30,  56, 56, Color{72, 74, 84, 255},   false);
     Texture2D side_3_left  = make_wall_tex(18,  56, 32, Color{65, 67, 77, 255},   true);
     Texture2D background = LoadTexture("resources/f6.png");
-    //
-    // if (background.id == 0) {
-    //   TraceLog(LOG_ERROR, "FAILED TO LOAD f6.png! Check working directory: %s", GetWorkingDirectory());
-    // } else { 
-    //   TraceLog(LOG_ERROR, "SUCEEDED TO LOAD f6.png! YAY!!!!");
-    // }
     while (!WindowShouldClose()) {
         dungeon.update_input();
 
@@ -191,42 +185,42 @@ int main() {
             0.0f,
             WHITE
         );
-
+        // TODO: right now we are just checking for invalid tiles, but eventually we will have to check for all types
         // 2. DEPTH 3 (Farthest visible layer)
-        if (dungeon.get_tile(3, -1)) {
+        if (!dungeon.is_valid_tile(3, -1)) {
             draw_gba_tex(side_front_3, 48, 52);
             draw_gba_tex(side_3_left,  78, 52);
 
         }
-        if (dungeon.get_tile(3, 1)) {
+        if (!dungeon.is_valid_tile(3, 1)) {
             draw_gba_tex(side_front_3, 162, 52);
             draw_gba_tex(side_3_left,  144, 52, true);
         }
-        if (dungeon.get_tile(3, 0)) {
+        if (!dungeon.is_valid_tile(3, 0)) {
             draw_gba_tex(front_3, 78, 52);
         }
 
         // 3. DEPTH 2 (Middle layer)
-        if (dungeon.get_tile(2, -1)) {
+        if (!dungeon.is_valid_tile(2, -1)) {
             draw_gba_tex(side_front_2, 0,  32);
             draw_gba_tex(side_2_left,  48, 32);
         }
-        if (dungeon.get_tile(2, 1)) {
+        if (!dungeon.is_valid_tile(2, 1)) {
             draw_gba_tex(side_front_2, 192, 32);
             draw_gba_tex(side_2_left,  162, 32, true);
         }
-        if (dungeon.get_tile(2, 0)) {
+        if (!dungeon.is_valid_tile(2, 0)) {
             draw_gba_tex(front_2, 48, 32);
         }
 
         // 4. DEPTH 1 (Closest layer)
-        if (dungeon.get_tile(1, -1)) {
+        if (!dungeon.is_valid_tile(1, -1)) {
             draw_gba_tex(side_1_left, 0, 0);
         }
-        if (dungeon.get_tile(1, 1)) {
+        if (!dungeon.is_valid_tile(1, 1)) {
             draw_gba_tex(side_1_left, 192, 0, true);
         }
-        if (dungeon.get_tile(1, 0)) {
+        if (!dungeon.is_valid_tile(1, 0)) {
             draw_gba_tex(front_1, 0, 0);
         }
         // ----- END AI slop 
