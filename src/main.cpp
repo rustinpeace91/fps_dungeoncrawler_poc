@@ -30,6 +30,8 @@ struct MinimapConfig {
     float arrow_radius = 1.5f;
 };
 
+const std::array <int, 3> wall_tile_radius = {1, 2, 4};
+
 constexpr MinimapConfig MINIMAP;
 
 // TODO: make a class
@@ -70,6 +72,36 @@ struct Dungeon {
         return map[ty][tx] == 0;
     }
 
+    void draw_center_walls_by_depth(Texture2D frontwall, int depth){
+      float x_axis = 0.0f;
+      float width = VIEW_W / (depth * 2);
+      int radius = wall_tile_radius[depth - 1];
+      // do center wall first
+
+      if(!is_valid_tile(depth, 0)){
+          DrawTextureEx(frontwall, Vector2{x_axis, 0.0f}, 0.0f, (float)SCALE, WHITE);
+          TraceLog(LOG_WARNING, "=== CENTER WALL DRAWN AT DEPTH %d ===", depth);
+      }
+
+      if(depth == 3){
+        // bug, remove when you update tiles to be proportional to eachother
+        width = 30 * SCALE;
+      }
+      for(int i=1; i<=radius; i++){
+        x_axis = x_axis + width;
+        if(!is_valid_tile(depth, i)){
+            DrawTextureEx(frontwall, Vector2{x_axis, 0.0f}, 0.0f, (float)SCALE, WHITE);
+            TraceLog(LOG_WARNING, "=== RIGHT WALL DRAWN AT DEPTH %d ===", depth);
+        }
+        if(!is_valid_tile(depth, -i)){
+            DrawTextureEx(frontwall, Vector2{-x_axis, 0.0f}, 0.0f, (float)SCALE, WHITE);
+            TraceLog(LOG_WARNING, "=== LEFT WALL DRAWN AT DEPTH %d ===", depth);
+        }
+      }
+    }
+
+
+
     // TODO: keep this. pretty straightforward, left and right turns player, up and down changes position if a tile exists. maybe clean up the formulas and make them more readable
     void update_input() {
         if (IsKeyPressed(KEY_LEFT))  dir = (dir + 3) % 4;
@@ -91,6 +123,7 @@ struct Dungeon {
 constexpr int S(int val) {
     return val * SCALE;
 }
+
 
 // Helper: Draws a texture using base 240x160 GBA coordinates (automatically scaled)
 void draw_gba_tex(Texture2D tex, int gba_x, int gba_y, bool flip_x = false) {
@@ -197,35 +230,38 @@ int main() {
 
         // front wall 
         // TODO: figure out how to do subsequent side walls, probably make a method for it 
-        if (!dungeon.is_valid_tile(3, 0)) {
-            DrawTextureEx(frontwall3, Vector2{0.0f, 0.0f}, 0.0f, (float)SCALE, WHITE);
-        }
-        if (!dungeon.is_valid_tile(3, -1)) {
+        // if (!dungeon.is_valid_tile(3, 0)) {
+        //     DrawTextureEx(frontwall3, Vector2{0.0f, 0.0f}, 0.0f, (float)SCALE, WHITE);
+        // }
+        dungeon.draw_center_walls_by_depth(frontwall3, 3);
+        if (!dungeon.is_valid_tile(2, -1)) {
             Rectangle source = { 0.0f, 0.0f, -(float)sidewall3.width, (float)sidewall3.height };
             Rectangle dest = { 0.0f, 0.0f, (float)S(sidewall3.width), (float)S(sidewall3.height) };
             Vector2 origin = { 0.0f, 0.0f };
             DrawTexturePro(sidewall3, source, dest, origin, 0.0f, WHITE);
 
         }
-        if (!dungeon.is_valid_tile(3, 1)) {
+        if (!dungeon.is_valid_tile(2, 1)) {
             DrawTextureEx(sidewall3, Vector2{0.0f, 0.0f}, 0.0f, (float)SCALE, WHITE);
         }
 
 
         // 3. DEPTH 2 (Middle layer)
         // front wall 
-        if (!dungeon.is_valid_tile(2, 0)) {
-            DrawTextureEx(frontwall2, Vector2{0.0f, 0.0f}, 0.0f, (float)SCALE, WHITE);
-        }
+        // if (!dungeon.is_valid_tile(2, 0)) {
+        //     DrawTextureEx(frontwall2, Vector2{0.0f, 0.0f}, 0.0f, (float)SCALE, WHITE);
+        // }
+
+        dungeon.draw_center_walls_by_depth(frontwall2, 2);
         // farther left side wall
-        if (!dungeon.is_valid_tile(2, -1)) {
+        if (!dungeon.is_valid_tile(1, -1)) {
             Rectangle source = { 0.0f, 0.0f, -(float)sidewall2.width, (float)sidewall2.height };
             Rectangle dest = { 0.0f, 0.0f, (float)S(sidewall2.width), (float)S(sidewall2.height) };
             Vector2 origin = { 0.0f, 0.0f };
             DrawTexturePro(sidewall2, source, dest, origin, 0.0f, WHITE);
         }
 
-        if (!dungeon.is_valid_tile(2, 1)) {
+        if (!dungeon.is_valid_tile(1, 1)) {
             DrawTextureEx(sidewall2, Vector2{0.0f, 0.0f}, 0.0f, (float)SCALE, WHITE);
         }
 
@@ -233,13 +269,14 @@ int main() {
         //
 
         // TODO: figure out how to do subsequent side walls, probably make a method for it 
-        if (!dungeon.is_valid_tile(1, 0)) {
-            DrawTextureEx(frontwall1, Vector2{0.0f, 0.0f}, 0.0f, (float)SCALE, WHITE);
-        }
+        // if (!dungeon.is_valid_tile(1, 0)) {
+        //     DrawTextureEx(frontwall1, Vector2{0.0f, 0.0f}, 0.0f, (float)SCALE, WHITE);
+        // }
+        dungeon.draw_center_walls_by_depth(frontwall1, 1);
 
         // close left side wall 
   
-        if (!dungeon.is_valid_tile(1, -1)) {
+        if (!dungeon.is_valid_tile(0, -1)) {
             // draw_gba_tex(side_1_left, 0, 0);
             Rectangle source = { 0.0f, 0.0f, -(float)sidewall1.width, (float)sidewall1.height };
             Rectangle dest = { 0.0f, 0.0f, (float)S(sidewall1.width), (float)S(sidewall1.height) };
@@ -249,7 +286,7 @@ int main() {
 
         }
         // close right side wall 
-        if (!dungeon.is_valid_tile(1, 1)) {
+        if (!dungeon.is_valid_tile(0, 1)) {
             // draw_gba_tex(side_1_left, 192, 0, true);
             DrawTextureEx(sidewall1, Vector2{0.0f, 0.0f}, 0.0f, (float)SCALE, WHITE);
         }
