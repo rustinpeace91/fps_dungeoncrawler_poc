@@ -118,13 +118,6 @@ constexpr int S(int val) {
 }
 
 
-// Helper: Draws a texture using base 240x160 GBA coordinates (automatically scaled)
-void draw_gba_tex(Texture2D tex, int gba_x, int gba_y, bool flip_x = false) {
-    float w = static_cast<float>(tex.width);
-    float h = static_cast<float>(tex.height);
-    Rectangle src = Rectangle{0.0f, 0.0f, flip_x ? -w : w, h};
-    DrawTextureRec(tex, src, Vector2{static_cast<float>(S(gba_x)), static_cast<float>(S(gba_y))}, WHITE);
-}
 
 void draw_minimap_arrow(int px, int py, int dir) {
     // TODO: move angles outta here and make this a dungeon method
@@ -222,7 +215,6 @@ int main() {
         // close left side wall 
   
         if (!dungeon.is_valid_tile(0, -1)) {
-            // draw_gba_tex(side_1_left, 0, 0);
             Rectangle source = { 0.0f, 0.0f, -(float)sidewall1.width, (float)sidewall1.height };
             Rectangle dest = { 0.0f, 0.0f, (float)S(sidewall1.width), (float)S(sidewall1.height) };
             Vector2 origin = { 0.0f, 0.0f };
@@ -232,7 +224,6 @@ int main() {
         }
         // close right side wall 
         if (!dungeon.is_valid_tile(0, 1)) {
-            // draw_gba_tex(side_1_left, 192, 0, true);
             DrawTextureEx(sidewall1, Vector2{0.0f, 0.0f}, 0.0f, (float)SCALE, WHITE);
         }
 
