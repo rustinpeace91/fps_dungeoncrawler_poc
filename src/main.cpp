@@ -2,10 +2,6 @@
 #include "raymath.h"
 #include <array>
 
-/*
- * as of now this is AI slop. I do not plan on using most of this code, just to get past blank page syndrome
- * The TODO are real human me tho 
-*/
 
 
 // TODO: remove GBA references. We'll be porting this to the GBA later
@@ -80,7 +76,6 @@ struct Dungeon {
 
       if(!is_valid_tile(depth, 0)){
           DrawTextureEx(frontwall, Vector2{x_axis, 0.0f}, 0.0f, (float)SCALE, WHITE);
-          TraceLog(LOG_WARNING, "=== CENTER WALL DRAWN AT DEPTH %d ===", depth);
       }
 
       if(depth == 3){
@@ -91,11 +86,9 @@ struct Dungeon {
         x_axis = x_axis + width;
         if(!is_valid_tile(depth, i)){
             DrawTextureEx(frontwall, Vector2{x_axis, 0.0f}, 0.0f, (float)SCALE, WHITE);
-            TraceLog(LOG_WARNING, "=== RIGHT WALL DRAWN AT DEPTH %d ===", depth);
         }
         if(!is_valid_tile(depth, -i)){
             DrawTextureEx(frontwall, Vector2{-x_axis, 0.0f}, 0.0f, (float)SCALE, WHITE);
-            TraceLog(LOG_WARNING, "=== LEFT WALL DRAWN AT DEPTH %d ===", depth);
         }
       }
     }
@@ -144,32 +137,6 @@ void draw_minimap_arrow(int px, int py, int dir) {
     float half_size = ( MINIMAP.tile_stride * 0.4f) * SCALE;
     DrawPoly(center, 3, half_size, angle_deg, RED);
 }
-// Creates a solid shaded wall slice scaled to the target resolution
-Texture2D make_wall_tex(int gba_w, int gba_h, int gba_inner_h, Color base, bool is_side_wall) {
-    int w = S(gba_w);
-    int h = S(gba_h);
-    int inner_h = S(gba_inner_h);
-
-    Image img = GenImageColor(w, h, BLANK);
-    Color edge_col = Color{20, 20, 25, 255};
-    int border = SCALE; // Keep border thickness proportional to resolution
-
-    for (int x = 0; x < w; x++) {
-        float u = (w > 1) ? static_cast<float>(x) / static_cast<float>(w - 1) : 0.0f;
-        float col_h = is_side_wall ? (h + (inner_h - h) * u) : static_cast<float>(h);
-        int top_y = static_cast<int>((h - col_h) * 0.5f + 0.5f);
-        int bot_y = h - top_y;
-
-        for (int y = top_y; y < bot_y; y++) {
-            bool is_border = (x < border || x >= w - border || y < top_y + border || y >= bot_y - border);
-            ImageDrawPixel(&img, x, y, is_border ? edge_col : base);
-        }
-    }
-
-    Texture2D tex = LoadTextureFromImage(img);
-    UnloadImage(img);
-    return tex;
-}
 
 int main() {
     TraceLog(LOG_WARNING, "=== NEW BUILD COMPILED AT %s ===", __TIME__);
@@ -178,20 +145,6 @@ int main() {
 
     Dungeon dungeon;
 
-    // --- Modular Wall Slices (Automatically generated at SCALE resolution!) ---
-    // Depth 1 (x = 0..48, height 160 -> 96)
-    Texture2D front_1     = make_wall_tex(240, 160, 160, Color{160, 164, 178, 255}, false);
-    Texture2D side_1_left = make_wall_tex(48,  160, 96,  Color{135, 139, 152, 255}, true);
-
-    // Depth 2 (x = 48..78, height 96 -> 56; center box x = 48..192, y = 32..128)
-    Texture2D front_2      = make_wall_tex(144, 96, 96, Color{115, 118, 130, 255}, false);
-    Texture2D side_front_2 = make_wall_tex(48,  96, 96, Color{102, 105, 116, 255}, false);
-    Texture2D side_2_left  = make_wall_tex(30,  96, 56, Color{92, 95, 106, 255},   true);
-
-    // Depth 3 (x = 78..96, height 56 -> 32; center box x = 78..162, y = 52..108)
-    Texture2D front_3      = make_wall_tex(84,  56, 56, Color{80, 82, 92, 255},   false);
-    Texture2D side_front_3 = make_wall_tex(30,  56, 56, Color{72, 74, 84, 255},   false);
-    Texture2D side_3_left  = make_wall_tex(18,  56, 32, Color{65, 67, 77, 255},   true);
     Texture2D background = LoadTexture("resources/f6.png");
     Texture2D frontwall1 = LoadTexture("resources/CW1.png");
     Texture2D frontwall2 = LoadTexture("resources/CW2.png");
@@ -229,11 +182,9 @@ int main() {
         //
 
         // front wall 
-        // TODO: figure out how to do subsequent side walls, probably make a method for it 
-        // if (!dungeon.is_valid_tile(3, 0)) {
-        //     DrawTextureEx(frontwall3, Vector2{0.0f, 0.0f}, 0.0f, (float)SCALE, WHITE);
-        // }
         dungeon.draw_center_walls_by_depth(frontwall3, 3);
+
+        // draw side walls
         if (!dungeon.is_valid_tile(2, -1)) {
             Rectangle source = { 0.0f, 0.0f, -(float)sidewall3.width, (float)sidewall3.height };
             Rectangle dest = { 0.0f, 0.0f, (float)S(sidewall3.width), (float)S(sidewall3.height) };
@@ -245,12 +196,6 @@ int main() {
             DrawTextureEx(sidewall3, Vector2{0.0f, 0.0f}, 0.0f, (float)SCALE, WHITE);
         }
 
-
-        // 3. DEPTH 2 (Middle layer)
-        // front wall 
-        // if (!dungeon.is_valid_tile(2, 0)) {
-        //     DrawTextureEx(frontwall2, Vector2{0.0f, 0.0f}, 0.0f, (float)SCALE, WHITE);
-        // }
 
         dungeon.draw_center_walls_by_depth(frontwall2, 2);
         // farther left side wall
@@ -290,7 +235,6 @@ int main() {
             // draw_gba_tex(side_1_left, 192, 0, true);
             DrawTextureEx(sidewall1, Vector2{0.0f, 0.0f}, 0.0f, (float)SCALE, WHITE);
         }
-        // ----- END AI slop 
 
         // Mini-map overlay
         // TODO: Make an arrow here, call DrawTriangle after If statement 
@@ -313,14 +257,6 @@ int main() {
         EndDrawing();
     }
 
-    UnloadTexture(front_3);
-    UnloadTexture(side_front_3);
-    UnloadTexture(side_3_left);
-    UnloadTexture(front_2);
-    UnloadTexture(side_front_2);
-    UnloadTexture(side_2_left);
-    UnloadTexture(front_1);
-    UnloadTexture(side_1_left);
     UnloadTexture(background);
     UnloadTexture(sidewall1);
     UnloadTexture(sidewall2);
