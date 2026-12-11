@@ -26,9 +26,28 @@ struct MinimapConfig {
     float arrow_radius = 1.5f;
 };
 
-const std::array <int, 3> wall_tile_radius = {1, 2, 4};
+struct WallTileConfig {
+  // X and Y coordinates are of the center tile
+  float x;
+  float y;
+  float width;
+  float scale;
+  int radius;
+};
+
+constexpr std::array <WallTileConfig, 3> wall_tile_configs = {{
+  {0, 0, 120, 1, 1},
+  {0, 0, 60, 1, 2},
+  {0, 0, 30, 1, 4}
+}};
 
 constexpr MinimapConfig MINIMAP;
+
+// call this something else
+// Helper: Scales any base GBA coordinate/size by SCALE
+constexpr int S(int val) {
+    return val * SCALE;
+}
 
 // TODO: make a class
 struct Dungeon {
@@ -69,26 +88,28 @@ struct Dungeon {
     }
 
     void draw_center_walls_by_depth(Texture2D frontwall, int depth){
-      float x_axis = 0.0f;
-      float width = VIEW_W / (depth * 2);
-      int radius = wall_tile_radius[depth - 1];
+      WallTileConfig config = wall_tile_configs[depth - 1];
+      float center_tile_x_axis = config.x * SCALE;
+      float y_axis = config.y * SCALE;
+      float width = config.width * SCALE;
+      int radius = config.radius;
       // do center wall first
 
       if(!is_valid_tile(depth, 0)){
-          DrawTextureEx(frontwall, Vector2{x_axis, 0.0f}, 0.0f, (float)SCALE, WHITE);
+          DrawTextureEx(frontwall, Vector2{center_tile_x_axis, config.y}, 0.0f, (float)SCALE, WHITE);
       }
 
-      if(depth == 3){
-        // bug, remove when you update tiles to be proportional to eachother
-        width = 30 * SCALE;
-      }
+      // if(depth == 3){
+      //   // bug, remove when you update tiles to be proportional to eachother
+      //   width = 30 * SCALE;
+      // }
       for(int i=1; i<=radius; i++){
-        x_axis = x_axis + width;
+        center_tile_x_axis = center_tile_x_axis + width;
         if(!is_valid_tile(depth, i)){
-            DrawTextureEx(frontwall, Vector2{x_axis, 0.0f}, 0.0f, (float)SCALE, WHITE);
+            DrawTextureEx(frontwall, Vector2{center_tile_x_axis, y_axis}, 0.0f, (float)SCALE, WHITE);
         }
         if(!is_valid_tile(depth, -i)){
-            DrawTextureEx(frontwall, Vector2{-x_axis, 0.0f}, 0.0f, (float)SCALE, WHITE);
+            DrawTextureEx(frontwall, Vector2{center_tile_x_axis, y_axis}, 0.0f, (float)SCALE, WHITE);
         }
       }
     }
@@ -111,11 +132,6 @@ struct Dungeon {
     }
 };
 
-// call this something else
-// Helper: Scales any base GBA coordinate/size by SCALE
-constexpr int S(int val) {
-    return val * SCALE;
-}
 
 
 
