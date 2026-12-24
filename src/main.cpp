@@ -26,6 +26,43 @@ struct MinimapConfig {
     float arrow_radius = 1.5f;
 };
 
+enum class SideWalls {
+  SIDE_WALL_1,
+  SIDE_WALL_2,
+  SIDE_WALL_3,
+  FAR_SIDE_WALL_1,
+  FAR_SIDE_WALL_2
+};
+
+// call this something else
+// Helper: Scales any base GBA coordinate/size by SCALE
+constexpr int S(int val) {
+    return val * SCALE;
+}
+
+constexpr Vector2 scale_vector(Vector2 input_vector){
+  return Vector2{
+    (float)S(input_vector.x),
+    (float)S(input_vector.y)
+  };
+};
+
+constexpr std::array <Vector2, 3> side_wall_coords = {{
+  Vector2{0, 0},
+  Vector2{0, 0},
+  Vector2{0, 0},
+}};
+
+constexpr Vector2 return_side_wall_coords(SideWalls side_walls){
+  switch(side_walls){
+    case SideWalls::SIDE_WALL_1: return scale_vector(Vector2{0, 0});
+    case SideWalls::SIDE_WALL_2: return scale_vector(Vector2{0, 0});
+    case SideWalls::SIDE_WALL_3: return scale_vector(Vector2{0, 0});
+    case SideWalls::FAR_SIDE_WALL_1: return scale_vector(Vector2{0, 0});
+    case SideWalls::FAR_SIDE_WALL_2: return scale_vector(Vector2{0, 0});
+  }
+}
+
 struct WallTileConfig {
   // X and Y coordinates are of the center tile
   float x;
@@ -43,11 +80,6 @@ constexpr std::array <WallTileConfig, 3> wall_tile_configs = {{
 
 constexpr MinimapConfig MINIMAP;
 
-// call this something else
-// Helper: Scales any base GBA coordinate/size by SCALE
-constexpr int S(int val) {
-    return val * SCALE;
-}
 
 // TODO: make a class
 struct Dungeon {
@@ -109,7 +141,7 @@ struct Dungeon {
             DrawTextureEx(frontwall, Vector2{center_tile_x_axis, y_axis}, 0.0f, (float)SCALE, WHITE);
         }
         if(!is_valid_tile(depth, -i)){
-            DrawTextureEx(frontwall, Vector2{center_tile_x_axis, y_axis}, 0.0f, (float)SCALE, WHITE);
+            DrawTextureEx(frontwall, Vector2{-center_tile_x_axis, y_axis}, 0.0f, (float)SCALE, WHITE);
         }
       }
     }
@@ -197,12 +229,14 @@ int main() {
         if (!dungeon.is_valid_tile(2, -1)) {
             Rectangle source = { 0.0f, 0.0f, -(float)sidewall3.width, (float)sidewall3.height };
             Rectangle dest = { 0.0f, 0.0f, (float)S(sidewall3.width), (float)S(sidewall3.height) };
-            Vector2 origin = { 0.0f, 0.0f };
+            Vector2 origin = return_side_wall_coords(SideWalls::SIDE_WALL_3);
             DrawTexturePro(sidewall3, source, dest, origin, 0.0f, WHITE);
 
         }
         if (!dungeon.is_valid_tile(2, 1)) {
-            DrawTextureEx(sidewall3, Vector2{0.0f, 0.0f}, 0.0f, (float)SCALE, WHITE);
+            Vector2 origin = return_side_wall_coords(SideWalls::SIDE_WALL_3);
+            // origin.x = -origin.x;
+            DrawTextureEx(sidewall3, origin, 0.0f, (float)SCALE, WHITE);
         }
 
 
@@ -211,12 +245,14 @@ int main() {
         if (!dungeon.is_valid_tile(1, -1)) {
             Rectangle source = { 0.0f, 0.0f, -(float)sidewall2.width, (float)sidewall2.height };
             Rectangle dest = { 0.0f, 0.0f, (float)S(sidewall2.width), (float)S(sidewall2.height) };
-            Vector2 origin = { 0.0f, 0.0f };
+            Vector2 origin = return_side_wall_coords(SideWalls::SIDE_WALL_2);
             DrawTexturePro(sidewall2, source, dest, origin, 0.0f, WHITE);
         }
 
         if (!dungeon.is_valid_tile(1, 1)) {
-            DrawTextureEx(sidewall2, Vector2{0.0f, 0.0f}, 0.0f, (float)SCALE, WHITE);
+            Vector2 origin = return_side_wall_coords(SideWalls::SIDE_WALL_2);
+            origin.x = -origin.x;
+            DrawTextureEx(sidewall2, origin, 0.0f, (float)SCALE, WHITE);
         }
 
         // close front wall 
@@ -233,14 +269,16 @@ int main() {
         if (!dungeon.is_valid_tile(0, -1)) {
             Rectangle source = { 0.0f, 0.0f, -(float)sidewall1.width, (float)sidewall1.height };
             Rectangle dest = { 0.0f, 0.0f, (float)S(sidewall1.width), (float)S(sidewall1.height) };
-            Vector2 origin = { 0.0f, 0.0f };
+            Vector2 origin = return_side_wall_coords(SideWalls::SIDE_WALL_1);
             DrawTexturePro(sidewall1, source, dest, origin, 0.0f, WHITE);
 
 
         }
         // close right side wall 
         if (!dungeon.is_valid_tile(0, 1)) {
-            DrawTextureEx(sidewall1, Vector2{0.0f, 0.0f}, 0.0f, (float)SCALE, WHITE);
+            Vector2 origin = return_side_wall_coords(SideWalls::SIDE_WALL_1);
+            // origin.x = -origin.x;
+            DrawTextureEx(sidewall1, origin, 0.0f, (float)SCALE, WHITE);
         }
 
         // Mini-map overlay
