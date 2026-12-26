@@ -105,6 +105,8 @@ struct Dungeon {
     int px = 1;
     int py = 6;
     int dir = 0;
+
+    bool floor_flip=false;
     
     // TODO: Either specify the exact coordinates in params or rename it to 'is_open_space'
     // TODO: specify that this is valid tile, bool or int return?
@@ -156,10 +158,12 @@ struct Dungeon {
         if (IsKeyPressed(KEY_UP) && is_valid_tile(1, 0)) {
             px += dx[dir];
             py += dy[dir];
+            floor_flip = !floor_flip;
         }
         if (IsKeyPressed(KEY_DOWN) && is_valid_tile(-1, 0)) {
             px -= dx[dir];
             py -= dy[dir];
+            floor_flip = !floor_flip;
         }
     }
 };
@@ -193,6 +197,7 @@ int main() {
     Texture2D sidewall1 = LoadTexture("resources/W1.png");
     Texture2D sidewall2 = LoadTexture("resources/W2.png");
     Texture2D sidewall3 = LoadTexture("resources/W3.png");
+    Texture2D floorceiling = LoadTexture("resources/floorceiling.png");
     while (!WindowShouldClose()) {
         dungeon.update_input();
 
@@ -202,8 +207,14 @@ int main() {
         
         // ------------------replace this with actual texture rendering -----------------//
         // 1. Ceiling & Floor
-        DrawRectangle(0, 0,         VIEW_W, VIEW_H / 2, Color{42, 40, 50, 255});
-        DrawRectangle(0, VIEW_H / 2, VIEW_W, VIEW_H / 2, Color{68, 60, 54, 255});
+
+        Rectangle floor_source = { 0.0f, 0.0f, (float)floorceiling.width, (float)floorceiling.height };
+        if(dungeon.floor_flip){
+          floor_source = { 0.0f, 0.0f, -(float)floorceiling.width, (float)floorceiling.height };
+        }
+        Rectangle floor_dest = { 0.0f, 0.0f, (float)S(floorceiling.width), (float)S(floorceiling.height) };
+        Vector2 floor_origin = return_side_wall_coords(SideWalls::SIDE_WALL_3);
+        DrawTexturePro(floorceiling, floor_source, floor_dest, floor_origin, 0.0f, WHITE);
         // HORIZON
         DrawTexturePro(
             background,
@@ -310,6 +321,7 @@ int main() {
     UnloadTexture(frontwall1);
     UnloadTexture(frontwall2);
     UnloadTexture(frontwall3);
+    UnloadTexture(floorceiling);
     CloseWindow();
     return 0;
 }
