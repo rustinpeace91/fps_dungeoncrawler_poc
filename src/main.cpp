@@ -5,7 +5,7 @@
 
 
 // TODO: remove GBA references. We'll be porting this to the GBA later
-constexpr int MAP_SIZE = 8;
+constexpr int MAP_SIZE = 16;
 constexpr int GBA_W = 240;
 constexpr int GBA_H = 160;
 
@@ -89,16 +89,25 @@ constexpr MinimapConfig MINIMAP;
 // TODO: make a class
 struct Dungeon {
     // TODO: keep this for now. will be good for testing collision
-    std::array<std::array<int, MAP_SIZE>, MAP_SIZE> map = {{
-        {1, 1, 1, 1, 1, 1, 1, 1},
-        {1, 0, 0, 0, 0, 0, 0, 1},
-        {1, 0, 1, 0, 1, 0, 0, 1},
-        {1, 0, 1, 0, 1, 1, 1, 1},
-        {1, 0, 0, 0, 0, 0, 0, 1},
-        {1, 1, 1, 0, 0, 0, 0, 1},
-        {1, 0, 0, 0, 0, 0, 0, 1},
-        {1, 1, 1, 1, 1, 1, 1, 1}
-    }};
+
+std::array<std::array<int, MAP_SIZE>, MAP_SIZE> map = {{
+    {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
+    {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+    {1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1},
+    {1, 0, 1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 1, 1, 0, 1},
+    {1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1},
+    {1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 0, 1},
+    {1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1},
+    {1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1},
+    {1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1},
+    {1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1},
+    {1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1},
+    {1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 0, 1},
+    {1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1},
+    {1, 0, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 0, 1},
+    {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+    {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+}};
 
     // Directions: 0=North, 1=East, 2=South, 3=West
     // TODO: make this more clear and easy to read
@@ -112,6 +121,7 @@ struct Dungeon {
     int dir = 0;
 
     bool floor_flip=false;
+    bool show_minimap=false;
     
     // TODO: Either specify the exact coordinates in params or rename it to 'is_open_space'
     // TODO: specify that this is valid tile, bool or int return?
@@ -169,6 +179,9 @@ struct Dungeon {
             px -= dx[dir];
             py -= dy[dir];
             floor_flip = !floor_flip;
+        }
+        if (IsKeyPressed(KEY_M)){
+          show_minimap = !show_minimap;
         }
     }
 };
@@ -389,20 +402,21 @@ int main() {
         }
 
         // Mini-map overlay
-        // TODO: Make an arrow here, call DrawTriangle after If statement 
         // DrawTriangle
-        for (int y = 0; y < MAP_SIZE; y++) {
-            for (int x = 0; x < MAP_SIZE; x++) {
-                Color c = dungeon.map[y][x] ? WHITE : DARKGRAY;
-                if (x == dungeon.px && y == dungeon.py){
-                  c = RED;
-                  // DrawTria
-                  // DrawRectangle(S(4 + x * 4), S(4 + y * 4), S(3), S(3), c);
-                  draw_minimap_arrow(dungeon.px, dungeon.py, dungeon.dir);
-                } else {
-                  DrawRectangle(S(4 + x * 4), S(4 + y * 4), S(3), S(3), c);
-                }
-            }
+        if(dungeon.show_minimap){
+          for (int y = 0; y < MAP_SIZE; y++) {
+              for (int x = 0; x < MAP_SIZE; x++) {
+                  Color c = dungeon.map[y][x] ? WHITE : DARKGRAY;
+                  if (x == dungeon.px && y == dungeon.py){
+                    c = RED;
+                    // DrawTria
+                    // DrawRectangle(S(4 + x * 4), S(4 + y * 4), S(3), S(3), c);
+                    draw_minimap_arrow(dungeon.px, dungeon.py, dungeon.dir);
+                  } else {
+                    DrawRectangle(S(4 + x * 4), S(4 + y * 4), S(3), S(3), c);
+                  }
+              }
+          }
         }
 
 
@@ -420,6 +434,10 @@ int main() {
     UnloadTexture(frontwall3);
     UnloadTexture(frontwall4);
     UnloadTexture(floorceiling);
+
+    UnloadTexture(farsidewall1);
+    UnloadTexture(farsidewall2);
+    UnloadTexture(farsidewall3);
     CloseWindow();
     return 0;
 }
