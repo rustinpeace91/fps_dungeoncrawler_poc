@@ -30,8 +30,10 @@ enum class SideWalls {
   SIDE_WALL_1,
   SIDE_WALL_2,
   SIDE_WALL_3,
+  SIDE_WALL_4,
   FAR_SIDE_WALL_1,
-  FAR_SIDE_WALL_2
+  FAR_SIDE_WALL_2,
+  FAR_SIDE_WALL_3
 };
 
 // call this something else
@@ -58,8 +60,10 @@ constexpr Vector2 return_side_wall_coords(SideWalls side_walls){
     case SideWalls::SIDE_WALL_1: return scale_vector(Vector2{0, 0});
     case SideWalls::SIDE_WALL_2: return scale_vector(Vector2{0, 0});
     case SideWalls::SIDE_WALL_3: return scale_vector(Vector2{0, 0});
+    case SideWalls::SIDE_WALL_4: return scale_vector(Vector2{0, 0});
     case SideWalls::FAR_SIDE_WALL_1: return scale_vector(Vector2{0, 0});
     case SideWalls::FAR_SIDE_WALL_2: return scale_vector(Vector2{0, 0});
+    case SideWalls::FAR_SIDE_WALL_3: return scale_vector(Vector2{0, 0});
   }
 }
 
@@ -72,10 +76,11 @@ struct WallTileConfig {
   int radius;
 };
 
-constexpr std::array <WallTileConfig, 3> wall_tile_configs = {{
-  {0, 0, 120, 1, 1},
-  {0, 0, 60, 1, 2},
-  {0, 0, 30, 1, 4}
+constexpr std::array <WallTileConfig, 4> wall_tile_configs = {{
+  {0, 0, 178, 1, 1},
+  {0, 0, 77, 1, 2},
+  {0, 0, 49, 1, 3},
+  {0, 0, 36, 1, 5}
 }};
 
 constexpr MinimapConfig MINIMAP;
@@ -86,11 +91,11 @@ struct Dungeon {
     // TODO: keep this for now. will be good for testing collision
     std::array<std::array<int, MAP_SIZE>, MAP_SIZE> map = {{
         {1, 1, 1, 1, 1, 1, 1, 1},
-        {1, 0, 0, 0, 1, 0, 0, 1},
-        {1, 0, 1, 0, 1, 0, 1, 1},
-        {1, 0, 1, 0, 0, 0, 0, 1},
-        {1, 0, 0, 0, 1, 1, 0, 1},
-        {1, 1, 1, 0, 1, 0, 0, 1},
+        {1, 0, 0, 0, 0, 0, 0, 1},
+        {1, 0, 1, 0, 1, 0, 0, 1},
+        {1, 0, 1, 0, 1, 1, 1, 1},
+        {1, 0, 0, 0, 0, 0, 0, 1},
+        {1, 1, 1, 0, 0, 0, 0, 1},
         {1, 0, 0, 0, 0, 0, 0, 1},
         {1, 1, 1, 1, 1, 1, 1, 1}
     }};
@@ -194,9 +199,11 @@ int main() {
     Texture2D frontwall1 = LoadTexture("resources/CW1.png");
     Texture2D frontwall2 = LoadTexture("resources/CW2.png");
     Texture2D frontwall3 = LoadTexture("resources/CW3.png");
+    Texture2D frontwall4 = LoadTexture("resources/CW4.png");
     Texture2D sidewall1 = LoadTexture("resources/W1.png");
     Texture2D sidewall2 = LoadTexture("resources/W2.png");
     Texture2D sidewall3 = LoadTexture("resources/W3.png");
+    Texture2D sidewall4 = LoadTexture("resources/W4.png");
     Texture2D floorceiling = LoadTexture("resources/floorceiling.png");
     while (!WindowShouldClose()) {
         dungeon.update_input();
@@ -230,8 +237,31 @@ int main() {
             WHITE
         );
         // TODO: right now we are just checking for invalid tiles, but eventually we will have to check for all types
-        // 2. DEPTH 3 (Farthest visible layer)
-        //
+  
+        // DEPTH 4 (farthest)
+      
+        // front wall 
+        dungeon.draw_center_walls_by_depth(frontwall4, 4);
+
+        // left tile
+        if (!dungeon.is_valid_tile(3, -1)) {
+            Rectangle source = { 0.0f, 0.0f, (float)sidewall4.width, (float)sidewall4.height };
+            Rectangle dest = { 0.0f, 0.0f, (float)S(sidewall4.width), (float)S(sidewall4.height) };
+            Vector2 origin = return_side_wall_coords(SideWalls::SIDE_WALL_4);
+            DrawTexturePro(sidewall4, source, dest, origin, 0.0f, WHITE);
+
+        }
+        //right tile
+        if (!dungeon.is_valid_tile(3, 1)) {
+            Rectangle source = { 0.0f, 0.0f, -(float)sidewall4.width, (float)sidewall4.height };
+            Rectangle dest = { 0.0f, 0.0f, (float)S(sidewall4.width), (float)S(sidewall4.height) };
+            Vector2 origin = return_side_wall_coords(SideWalls::SIDE_WALL_4);
+            DrawTexturePro(sidewall4, source, dest, origin, 0.0f, WHITE);
+        }
+
+
+
+        // DEPTH 3
 
         // front wall 
         dungeon.draw_center_walls_by_depth(frontwall3, 3);
@@ -253,6 +283,7 @@ int main() {
         }
 
 
+        // DEPTH 2
         dungeon.draw_center_walls_by_depth(frontwall2, 2);
 
         // farther left side wall
@@ -270,13 +301,9 @@ int main() {
             DrawTexturePro(sidewall2, source, dest, origin, 0.0f, WHITE);
         }
 
-        // close front wall 
-        //
 
-        // TODO: figure out how to do subsequent side walls, probably make a method for it 
-        // if (!dungeon.is_valid_tile(1, 0)) {
-        //     DrawTextureEx(frontwall1, Vector2{0.0f, 0.0f}, 0.0f, (float)SCALE, WHITE);
-        // }
+        // DEPTH 1 (closest)
+
         dungeon.draw_center_walls_by_depth(frontwall1, 1);
 
         // close left side wall 
@@ -322,10 +349,12 @@ int main() {
     UnloadTexture(sidewall1);
     UnloadTexture(sidewall2);
     UnloadTexture(sidewall3);
+    UnloadTexture(sidewall4);
 
     UnloadTexture(frontwall1);
     UnloadTexture(frontwall2);
     UnloadTexture(frontwall3);
+    UnloadTexture(frontwall4);
     UnloadTexture(floorceiling);
     CloseWindow();
     return 0;
