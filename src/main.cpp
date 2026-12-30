@@ -58,12 +58,12 @@ constexpr std::array <Vector2, 3> side_wall_coords = {{
 constexpr Vector2 return_side_wall_coords(SideWalls side_walls){
   switch(side_walls){
     case SideWalls::SIDE_WALL_1: return scale_vector(Vector2{0, 0});
-    case SideWalls::SIDE_WALL_2: return scale_vector(Vector2{0, 0});
-    case SideWalls::SIDE_WALL_3: return scale_vector(Vector2{0, 0});
-    case SideWalls::SIDE_WALL_4: return scale_vector(Vector2{0, 0});
-    case SideWalls::FAR_SIDE_WALL_1: return scale_vector(Vector2{0, 0});
-    case SideWalls::FAR_SIDE_WALL_2: return scale_vector(Vector2{0, 0});
-    case SideWalls::FAR_SIDE_WALL_3: return scale_vector(Vector2{0, 0});
+    case SideWalls::SIDE_WALL_2: return scale_vector(Vector2{31, 22});
+    case SideWalls::SIDE_WALL_3: return scale_vector(Vector2{81, 54});
+    case SideWalls::SIDE_WALL_4: return scale_vector(Vector2{95, 64});
+    case SideWalls::FAR_SIDE_WALL_1: return scale_vector(Vector2{0, 53});
+    case SideWalls::FAR_SIDE_WALL_2: return scale_vector(Vector2{6, 54});
+    case SideWalls::FAR_SIDE_WALL_3: return scale_vector(Vector2{48, 64});
   }
 }
 
@@ -79,7 +79,7 @@ struct WallTileConfig {
 constexpr std::array <WallTileConfig, 4> wall_tile_configs = {{
   {0, 0, 178, 1, 1},
   {0, 0, 76, 1, 2},
-  {0, 0, 48, 1, 3},
+  {0, 0, 49, 1, 3},
   {0, 0, 36, 1, 5}
 }};
 
@@ -103,8 +103,8 @@ std::array<std::array<int, MAP_SIZE>, MAP_SIZE> map = {{
     {1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1},
     {1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1},
     {1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 0, 1},
-    {1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1},
-    {1, 0, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 0, 1},
+    {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1},
+    {1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 1},
     {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
     {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
 }};
@@ -164,6 +164,20 @@ std::array<std::array<int, MAP_SIZE>, MAP_SIZE> map = {{
     }
 
 
+    void draw_sidewall(Texture2D texture, Vector2 coords, bool flip){
+        Rectangle source;
+        Rectangle dest;
+        if(flip){
+          float flipped_x = (float)VIEW_W - coords.x - (float)S(texture.width);
+          source = { 0.0f, 0.0f, -(float)texture.width, (float)texture.height };
+          dest = { flipped_x, coords.y, (float)S(texture.width), (float)S(texture.height) };
+        } else {
+          source = { 0.0f, 0.0f, (float)texture.width, (float)texture.height };
+          dest = { coords.x, coords.y, (float)S(texture.width), (float)S(texture.height) };
+        }
+        Vector2 origin = Vector2{0.0f, 0.0f};
+        DrawTexturePro(texture, source, dest, origin, 0.0f, WHITE);
+    }
 
     // TODO: keep this. pretty straightforward, left and right turns player, up and down changes position if a tile exists. maybe clean up the formulas and make them more readable
     void update_input() {
@@ -201,6 +215,7 @@ void draw_minimap_arrow(int px, int py, int dir) {
     DrawPoly(center, 3, half_size, angle_deg, RED);
 }
 
+
 int main() {
     TraceLog(LOG_WARNING, "=== NEW BUILD COMPILED AT %s ===", __TIME__);
     InitWindow(VIEW_W, VIEW_H, "Resolution-Independent Dungeon Prototype");
@@ -226,7 +241,7 @@ int main() {
         dungeon.update_input();
 
         BeginDrawing();
-        ClearBackground(BLACK);
+        ClearBackground(BLUE);
 
         
         // ------------------replace this with actual texture rendering -----------------//
@@ -237,7 +252,7 @@ int main() {
           floor_source = { 0.0f, 0.0f, -(float)floorceiling.width, (float)floorceiling.height };
         }
         Rectangle floor_dest = { 0.0f, 0.0f, (float)S(floorceiling.width), (float)S(floorceiling.height) };
-        Vector2 floor_origin = return_side_wall_coords(SideWalls::SIDE_WALL_3);
+        Vector2 floor_origin = {0.0f, 0.0f};
         DrawTexturePro(floorceiling, floor_source, floor_dest, floor_origin, 0.0f, WHITE);
         // HORIZON
         DrawTexturePro(
@@ -267,78 +282,57 @@ int main() {
 
         // left tile
         if (!dungeon.is_valid_tile(3, -2)) {
-            Rectangle source = { 0.0f, 0.0f, (float)farsidewall3.width, (float)farsidewall3.height };
-            Rectangle dest = { 0.0f, 0.0f, (float)S(farsidewall3.width), (float)S(farsidewall3.height) };
-            Vector2 origin = return_side_wall_coords(SideWalls::FAR_SIDE_WALL_3);
-            DrawTexturePro(farsidewall3, source, dest, origin, 0.0f, WHITE);
-
+            Vector2 coords = return_side_wall_coords(SideWalls::FAR_SIDE_WALL_3);
+            dungeon.draw_sidewall(farsidewall3, coords, false);
         }
         //right tile
         if (!dungeon.is_valid_tile(3, 2)) {
-            Rectangle source = { 0.0f, 0.0f, -(float)farsidewall3.width, (float)farsidewall3.height };
-            Rectangle dest = { 0.0f, 0.0f, (float)S(farsidewall3.width), (float)S(farsidewall3.height) };
-            Vector2 origin = return_side_wall_coords(SideWalls::FAR_SIDE_WALL_3);
-            DrawTexturePro(farsidewall3, source, dest, origin, 0.0f, WHITE);
+            Vector2 coords = return_side_wall_coords(SideWalls::FAR_SIDE_WALL_3);
+            dungeon.draw_sidewall(farsidewall3, coords, true);
         }
 
         // CLOSE WALL TILES
         // left tile
         if (!dungeon.is_valid_tile(3, -1)) {
-            Rectangle source = { 0.0f, 0.0f, (float)sidewall4.width, (float)sidewall4.height };
-            Rectangle dest = { 0.0f, 0.0f, (float)S(sidewall4.width), (float)S(sidewall4.height) };
-            Vector2 origin = return_side_wall_coords(SideWalls::SIDE_WALL_4);
-            DrawTexturePro(sidewall4, source, dest, origin, 0.0f, WHITE);
+            Vector2 coords = return_side_wall_coords(SideWalls::SIDE_WALL_4);
+            dungeon.draw_sidewall(sidewall4, coords, false);
 
         }
         //right tile
         if (!dungeon.is_valid_tile(3, 1)) {
-            Rectangle source = { 0.0f, 0.0f, -(float)sidewall4.width, (float)sidewall4.height };
-            Rectangle dest = { 0.0f, 0.0f, (float)S(sidewall4.width), (float)S(sidewall4.height) };
-            Vector2 origin = return_side_wall_coords(SideWalls::SIDE_WALL_4);
-            DrawTexturePro(sidewall4, source, dest, origin, 0.0f, WHITE);
+            Vector2 coords = return_side_wall_coords(SideWalls::SIDE_WALL_4);
+            dungeon.draw_sidewall(sidewall4, coords, true);
         }
-
-
-
+ 
         // DEPTH 3
 
         // front wall 
         dungeon.draw_center_walls_by_depth(frontwall3, 3);
 
 
-
         // FAR WALL TILES
         // left tile
         if (!dungeon.is_valid_tile(2, -2)) {
-            Rectangle source = { 0.0f, 0.0f, (float)farsidewall2.width, (float)farsidewall2.height };
-            Rectangle dest = { 0.0f, 0.0f, (float)S(farsidewall2.width), (float)S(farsidewall2.height) };
-            Vector2 origin = return_side_wall_coords(SideWalls::FAR_SIDE_WALL_2);
-            DrawTexturePro(farsidewall2, source, dest, origin, 0.0f, WHITE);
+            Vector2 coords = return_side_wall_coords(SideWalls::FAR_SIDE_WALL_2);
+            dungeon.draw_sidewall(farsidewall2, coords, false);
 
         }
         //right tile
         if (!dungeon.is_valid_tile(2, 2)) {
-            Rectangle source = { 0.0f, 0.0f, -(float)farsidewall2.width, (float)farsidewall2.height };
-            Rectangle dest = { 0.0f, 0.0f, (float)S(farsidewall2.width), (float)S(farsidewall2.height) };
-            Vector2 origin = return_side_wall_coords(SideWalls::FAR_SIDE_WALL_2);
-            DrawTexturePro(farsidewall2, source, dest, origin, 0.0f, WHITE);
+            Vector2 coords = return_side_wall_coords(SideWalls::FAR_SIDE_WALL_2);
+            dungeon.draw_sidewall(farsidewall2, coords, true);
         }
 
         // CLOSE WALL TILES
         // left tile
         if (!dungeon.is_valid_tile(2, -1)) {
-            Rectangle source = { 0.0f, 0.0f, (float)sidewall3.width, (float)sidewall3.height };
-            Rectangle dest = { 0.0f, 0.0f, (float)S(sidewall3.width), (float)S(sidewall3.height) };
-            Vector2 origin = return_side_wall_coords(SideWalls::SIDE_WALL_3);
-            DrawTexturePro(sidewall3, source, dest, origin, 0.0f, WHITE);
-
+            Vector2 coords = return_side_wall_coords(SideWalls::SIDE_WALL_3);
+            dungeon.draw_sidewall(sidewall3, coords, false);
         }
         //right tile
         if (!dungeon.is_valid_tile(2, 1)) {
-            Rectangle source = { 0.0f, 0.0f, -(float)sidewall3.width, (float)sidewall3.height };
-            Rectangle dest = { 0.0f, 0.0f, (float)S(sidewall3.width), (float)S(sidewall3.height) };
-            Vector2 origin = return_side_wall_coords(SideWalls::SIDE_WALL_3);
-            DrawTexturePro(sidewall3, source, dest, origin, 0.0f, WHITE);
+            Vector2 coords = return_side_wall_coords(SideWalls::SIDE_WALL_3);
+            dungeon.draw_sidewall(sidewall3, coords, true);
         }
 
 
@@ -348,34 +342,24 @@ int main() {
         // FAR WALL TILES
         // left tile
         if (!dungeon.is_valid_tile(1, -2)) {
-            Rectangle source = { 0.0f, 0.0f, (float)farsidewall1.width, (float)farsidewall1.height };
-            Rectangle dest = { 0.0f, 0.0f, (float)S(farsidewall1.width), (float)S(farsidewall1.height) };
-            Vector2 origin = return_side_wall_coords(SideWalls::FAR_SIDE_WALL_1);
-            DrawTexturePro(farsidewall1, source, dest, origin, 0.0f, WHITE);
-
+            Vector2 coords = return_side_wall_coords(SideWalls::FAR_SIDE_WALL_1);
+            dungeon.draw_sidewall(farsidewall1, coords, false);
         }
         if (!dungeon.is_valid_tile(1, 2)) {
-            Rectangle source = { 0.0f, 0.0f, -(float)farsidewall1.width, (float)farsidewall1.height };
-            Rectangle dest = { 0.0f, 0.0f, (float)S(farsidewall1.width), (float)S(farsidewall1.height) };
-            Vector2 origin = return_side_wall_coords(SideWalls::FAR_SIDE_WALL_1);
-            DrawTexturePro(farsidewall1, source, dest, origin, 0.0f, WHITE);
-
+            Vector2 coords = return_side_wall_coords(SideWalls::FAR_SIDE_WALL_1);
+            dungeon.draw_sidewall(farsidewall1, coords, true);
         }
         
         // CLOSE TILES
         //left side wall
         if (!dungeon.is_valid_tile(1, -1)) {
-            Rectangle source = { 0.0f, 0.0f, (float)sidewall2.width, (float)sidewall2.height };
-            Rectangle dest = { 0.0f, 0.0f, (float)S(sidewall2.width), (float)S(sidewall2.height) };
-            Vector2 origin = return_side_wall_coords(SideWalls::SIDE_WALL_2);
-            DrawTexturePro(sidewall2, source, dest, origin, 0.0f, WHITE);
+            Vector2 coords = return_side_wall_coords(SideWalls::SIDE_WALL_2);
+            dungeon.draw_sidewall(sidewall2, coords, false);
         }
 
         if (!dungeon.is_valid_tile(1, 1)) {
-            Rectangle source = { 0.0f, 0.0f, -(float)sidewall2.width, (float)sidewall2.height };
-            Rectangle dest = { 0.0f, 0.0f, (float)S(sidewall2.width), (float)S(sidewall2.height) };
-            Vector2 origin = return_side_wall_coords(SideWalls::SIDE_WALL_2);
-            DrawTexturePro(sidewall2, source, dest, origin, 0.0f, WHITE);
+            Vector2 coords = return_side_wall_coords(SideWalls::SIDE_WALL_2);
+            dungeon.draw_sidewall(sidewall2, coords, true);
         }
 
 
@@ -386,19 +370,13 @@ int main() {
         // close left side wall 
   
         if (!dungeon.is_valid_tile(0, -1)) {
-            Rectangle source = { 0.0f, 0.0f, (float)sidewall1.width, (float)sidewall1.height };
-            Rectangle dest = { 0.0f, 0.0f, (float)S(sidewall1.width), (float)S(sidewall1.height) };
-            Vector2 origin = return_side_wall_coords(SideWalls::SIDE_WALL_1);
-            DrawTexturePro(sidewall1, source, dest, origin, 0.0f, WHITE);
-
-
+            Vector2 coords = return_side_wall_coords(SideWalls::SIDE_WALL_1);
+            dungeon.draw_sidewall(sidewall1, coords, false);
         }
         // close right side wall 
         if (!dungeon.is_valid_tile(0, 1)) {
-            Rectangle source = { 0.0f, 0.0f, -(float)sidewall1.width, (float)sidewall1.height };
-            Rectangle dest = { 0.0f, 0.0f, (float)S(sidewall1.width), (float)S(sidewall1.height) };
-            Vector2 origin = return_side_wall_coords(SideWalls::SIDE_WALL_1);
-            DrawTexturePro(sidewall1, source, dest, origin, 0.0f, WHITE);
+            Vector2 coords = return_side_wall_coords(SideWalls::SIDE_WALL_1);
+            dungeon.draw_sidewall(sidewall1, coords, true);
         }
 
         // Mini-map overlay
