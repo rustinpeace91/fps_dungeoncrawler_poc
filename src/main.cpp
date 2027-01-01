@@ -62,8 +62,8 @@ constexpr Vector2 return_side_wall_coords(SideWalls side_walls){
     case SideWalls::SIDE_WALL_3: return scale_vector(Vector2{81, 54});
     case SideWalls::SIDE_WALL_4: return scale_vector(Vector2{95, 64});
     case SideWalls::FAR_SIDE_WALL_1: return scale_vector(Vector2{0, 53});
-    case SideWalls::FAR_SIDE_WALL_2: return scale_vector(Vector2{6, 54});
-    case SideWalls::FAR_SIDE_WALL_3: return scale_vector(Vector2{48, 64});
+    case SideWalls::FAR_SIDE_WALL_2: return scale_vector(Vector2{5, 54});
+    case SideWalls::FAR_SIDE_WALL_3: return scale_vector(Vector2{47, 63});
   }
 }
 
@@ -77,10 +77,10 @@ struct WallTileConfig {
 };
 
 constexpr std::array <WallTileConfig, 4> wall_tile_configs = {{
-  {0, 0, 178, 1, 1},
-  {0, 0, 76, 1, 2},
-  {0, 0, 49, 1, 3},
-  {0, 0, 36, 1, 5}
+  {31, 22, 178, 1, 1},
+  {81, 54, 77, 1, 2},
+  {96, 63, 48, 1, 3},
+  {102, 68, 36, 1, 5}
 }};
 
 constexpr MinimapConfig MINIMAP;
@@ -100,9 +100,9 @@ std::array<std::array<int, MAP_SIZE>, MAP_SIZE> map = {{
     {1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1},
     {1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1},
     {1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1},
-    {1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1},
-    {1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1},
-    {1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 0, 1},
+    {1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1},
+    {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1},
+    {1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 1, 1, 0, 1},
     {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1},
     {1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 1},
     {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
@@ -136,33 +136,32 @@ std::array<std::array<int, MAP_SIZE>, MAP_SIZE> map = {{
         return map[ty][tx] == 0;
     }
 
-    void draw_center_walls_by_depth(Texture2D frontwall, int depth){
-      WallTileConfig config = wall_tile_configs[depth - 1];
-      float center_tile_x_axis = config.x * SCALE;
-      float y_axis = config.y * SCALE;
-      float width = config.width * SCALE;
-      int radius = config.radius;
-      // do center wall first
+void draw_center_walls_by_depth(Texture2D frontwall, int depth){
+    WallTileConfig config = wall_tile_configs[depth - 1];
 
-      if(!is_valid_tile(depth, 0)){
-          DrawTextureEx(frontwall, Vector2{center_tile_x_axis, config.y}, 0.0f, (float)SCALE, WHITE);
-      }
+    float center_x = config.x * SCALE;
+    float y = config.y * SCALE;
+    // float tile_width = frontwall.width * SCALE;
+    float tile_width = config.width * SCALE;
+    int radius = config.radius;
 
-      // if(depth == 3){
-      //   // bug, remove when you update tiles to be proportional to eachother
-      //   width = 30 * SCALE;
-      // }
-      for(int i=1; i<=radius; i++){
-        center_tile_x_axis = center_tile_x_axis + width;
-        if(!is_valid_tile(depth, i)){
-            DrawTextureEx(frontwall, Vector2{center_tile_x_axis, y_axis}, 0.0f, (float)SCALE, WHITE);
-        }
-        if(!is_valid_tile(depth, -i)){
-            DrawTextureEx(frontwall, Vector2{-center_tile_x_axis, y_axis}, 0.0f, (float)SCALE, WHITE);
-        }
-      }
+    if(!is_valid_tile(depth, 0)){
+        DrawTextureEx(frontwall, Vector2{center_x, y}, 0.0f, (float)SCALE, WHITE);
     }
+    //
+    for(int i = 1; i <= radius; i++){
+        float right_x = center_x + (config.width * SCALE * i);
+        float left_x = VIEW_W - right_x - tile_width;
 
+        if(!is_valid_tile(depth, i)){
+            DrawTextureEx(frontwall, Vector2{right_x, y}, 0.0f, (float)SCALE, WHITE);
+        }
+
+        if(!is_valid_tile(depth, -i)){
+            DrawTextureEx(frontwall, Vector2{left_x, y}, 0.0f, (float)SCALE, WHITE);
+        }
+    }
+}
 
     void draw_sidewall(Texture2D texture, Vector2 coords, bool flip){
         Rectangle source;
@@ -226,7 +225,7 @@ int main() {
     Texture2D background = LoadTexture("resources/f6.png");
     Texture2D frontwall1 = LoadTexture("resources/CW1.png");
     Texture2D frontwall2 = LoadTexture("resources/CW2.png");
-    Texture2D frontwall3 = LoadTexture("resources/CW3.png");
+    Texture2D frontwall3 = LoadTexture("resources/CW3smoll.png");
     Texture2D frontwall4 = LoadTexture("resources/CW4.png");
     Texture2D sidewall1 = LoadTexture("resources/W1.png");
     Texture2D sidewall2 = LoadTexture("resources/W2.png");
