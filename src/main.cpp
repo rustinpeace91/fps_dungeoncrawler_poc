@@ -58,12 +58,12 @@ constexpr std::array <Vector2, 3> side_wall_coords = {{
 constexpr Vector2 return_side_wall_coords(SideWalls side_walls){
   switch(side_walls){
     case SideWalls::SIDE_WALL_1: return scale_vector(Vector2{0, 0});
-    case SideWalls::SIDE_WALL_2: return scale_vector(Vector2{31, 22});
-    case SideWalls::SIDE_WALL_3: return scale_vector(Vector2{81, 54});
-    case SideWalls::SIDE_WALL_4: return scale_vector(Vector2{95, 64});
+    case SideWalls::SIDE_WALL_2: return scale_vector(Vector2{30, 20});
+    case SideWalls::SIDE_WALL_3: return scale_vector(Vector2{75, 50});
+    case SideWalls::SIDE_WALL_4: return scale_vector(Vector2{97, 65});
     case SideWalls::FAR_SIDE_WALL_1: return scale_vector(Vector2{0, 53});
-    case SideWalls::FAR_SIDE_WALL_2: return scale_vector(Vector2{5, 54});
-    case SideWalls::FAR_SIDE_WALL_3: return scale_vector(Vector2{47, 63});
+    case SideWalls::FAR_SIDE_WALL_2: return scale_vector(Vector2{52, 65});
+    // case SideWalls::FAR_SIDE_WALL_3: return scale_vector(Vector2{47, 63});
   }
 }
 
@@ -77,10 +77,10 @@ struct WallTileConfig {
 };
 
 constexpr std::array <WallTileConfig, 4> wall_tile_configs = {{
-  {31, 22, 178, 1, 1},
-  {81, 54, 77, 1, 2},
-  {96, 63, 48, 1, 3},
-  {102, 68, 36, 1, 5}
+  {30, 20, 180, 1, 1},
+  {75, 50, 90, 1, 2},
+  {97, 65, 45, 1, 3},
+  {109, 72, 22, 1, 5}
 }};
 
 constexpr MinimapConfig MINIMAP;
@@ -225,7 +225,7 @@ int main() {
     Texture2D background = LoadTexture("resources/f6.png");
     Texture2D frontwall1 = LoadTexture("resources/CW1.png");
     Texture2D frontwall2 = LoadTexture("resources/CW2.png");
-    Texture2D frontwall3 = LoadTexture("resources/CW3smoll.png");
+    Texture2D frontwall3 = LoadTexture("resources/CW3.png");
     Texture2D frontwall4 = LoadTexture("resources/CW4.png");
     Texture2D sidewall1 = LoadTexture("resources/W1.png");
     Texture2D sidewall2 = LoadTexture("resources/W2.png");
@@ -281,13 +281,13 @@ int main() {
 
         // left tile
         if (!dungeon.is_valid_tile(3, -2)) {
-            Vector2 coords = return_side_wall_coords(SideWalls::FAR_SIDE_WALL_3);
-            dungeon.draw_sidewall(farsidewall3, coords, false);
+            Vector2 coords = return_side_wall_coords(SideWalls::FAR_SIDE_WALL_2);
+            dungeon.draw_sidewall(farsidewall2, coords, false);
         }
         //right tile
         if (!dungeon.is_valid_tile(3, 2)) {
-            Vector2 coords = return_side_wall_coords(SideWalls::FAR_SIDE_WALL_3);
-            dungeon.draw_sidewall(farsidewall3, coords, true);
+            Vector2 coords = return_side_wall_coords(SideWalls::FAR_SIDE_WALL_2);
+            dungeon.draw_sidewall(farsidewall2, coords, true);
         }
 
         // CLOSE WALL TILES
@@ -312,14 +312,14 @@ int main() {
         // FAR WALL TILES
         // left tile
         if (!dungeon.is_valid_tile(2, -2)) {
-            Vector2 coords = return_side_wall_coords(SideWalls::FAR_SIDE_WALL_2);
-            dungeon.draw_sidewall(farsidewall2, coords, false);
+            Vector2 coords = return_side_wall_coords(SideWalls::FAR_SIDE_WALL_1);
+            dungeon.draw_sidewall(farsidewall1, coords, false);
 
         }
         //right tile
         if (!dungeon.is_valid_tile(2, 2)) {
-            Vector2 coords = return_side_wall_coords(SideWalls::FAR_SIDE_WALL_2);
-            dungeon.draw_sidewall(farsidewall2, coords, true);
+            Vector2 coords = return_side_wall_coords(SideWalls::FAR_SIDE_WALL_1);
+            dungeon.draw_sidewall(farsidewall1, coords, true);
         }
 
         // CLOSE WALL TILES
@@ -338,16 +338,16 @@ int main() {
         // DEPTH 2
         dungeon.draw_center_walls_by_depth(frontwall2, 2);
 
-        // FAR WALL TILES
-        // left tile
-        if (!dungeon.is_valid_tile(1, -2)) {
-            Vector2 coords = return_side_wall_coords(SideWalls::FAR_SIDE_WALL_1);
-            dungeon.draw_sidewall(farsidewall1, coords, false);
-        }
-        if (!dungeon.is_valid_tile(1, 2)) {
-            Vector2 coords = return_side_wall_coords(SideWalls::FAR_SIDE_WALL_1);
-            dungeon.draw_sidewall(farsidewall1, coords, true);
-        }
+        // // FAR WALL TILES
+        // // left tile
+        // if (!dungeon.is_valid_tile(1, -2)) {
+        //     Vector2 coords = return_side_wall_coords(SideWalls::FAR_SIDE_WALL_1);
+        //     dungeon.draw_sidewall(farsidewall1, coords, false);
+        // }
+        // if (!dungeon.is_valid_tile(1, 2)) {
+        //     Vector2 coords = return_side_wall_coords(SideWalls::FAR_SIDE_WALL_1);
+        //     dungeon.draw_sidewall(farsidewall1, coords, true);
+        // }
         
         // CLOSE TILES
         //left side wall
